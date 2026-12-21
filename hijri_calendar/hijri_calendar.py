@@ -32,7 +32,7 @@ class HijriCalendar(commands.Cog):
     @staticmethod
     def get_gregorian(hijri_date):
         gregorian = convert.Hijri(hijri_date.year, hijri_date.month, hijri_date.day).to_gregorian()
-        return f'{hijri_date.strftime("%d-%m-%Y")} AH is **{gregorian.strftime("%d %B %Y")}**'
+        return f'{hijri_date.day:02d}-{hijri_date.month:02d}-{hijri_date.year:04d} AH is **{gregorian.strftime("%d %B %Y")}**'
 
     async def _convert_to_hijri(self, interaction: discord.Interaction, gregorian_date: str):
         response = interaction.response
@@ -50,11 +50,12 @@ class HijriCalendar(commands.Cog):
     async def _convert_to_gregorian(self, interaction: discord.Interaction, hijri_date: str):
         response = interaction.response
         try:
-            hijri_date = datetime.strptime(hijri_date, "%d-%m-%Y").date()
-        except:
+            day, month, year = (int(part) for part in hijri_date.split("-"))
+            hijri = convert.Hijri(year, month, day)
+        except (ValueError, OverflowError):
             return await response.send_message(DATE_INVALID)
 
-        gregorian = self.get_gregorian(hijri_date=hijri_date)
+        gregorian = self.get_gregorian(hijri_date=hijri)
 
         em = discord.Embed(colour=0x72bcd4, description=gregorian)
         em.set_author(name="Hijri → Gregorian Conversion", icon_url=ICON)
